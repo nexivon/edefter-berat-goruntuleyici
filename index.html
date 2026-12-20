@@ -101,7 +101,7 @@ img{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 <button class="rst" onclick="resetUI()">Yeni dosya yukle</button>
 <div class="tabs">
 <button class="tab active" onclick="stab(this,'resmi')">Resmi Gorunum</button>
-<button class="tab" onclick="stab(this,'ozet')">Ozet ve Dogrulama</button>
+<button class="tab" onclick="stab(this,'ozet')">Ozet</button>
 </div>
 <div id="pnl-resmi" class="pnl active">
 <div class="tb">
@@ -201,8 +201,9 @@ function gDesc(doc, desc) {
   return "";
 }
 function fmtDate(s) {
-  if (!s || s.length < 10) return s || "";
-  return s.substring(8,10) + " / " + s.substring(5,7) + " / " + s.substring(0,4);
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || "");
+  if (!m) return esc(s);
+  return m[3] + " / " + m[2] + " / " + m[1];
 }
 function fmtNum(s) {
   var n = parseFloat(s);
@@ -210,7 +211,7 @@ function fmtNum(s) {
   return n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function esc(s) {
-  return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 function nestedText(root, localName) {
   var all = root.querySelectorAll("*");
@@ -317,9 +318,9 @@ function buildOzet(doc, vkn, unvan, tipTr, pb, pe, creation, tekil, srcApp, acc,
   var sigTime = gn(doc, "SigningTime")[0] || "";
   var h = "<div class=\"sec\"><div class=\"sec-t\">GIB Onay Durumu</div>";
   h += hasGIB
-    ? "<span class=\"badge b-ok\"><span class=\"dot dot-ok\"></span>GIB onayi mevcut - Gelir Idaresi Baskanligi</span>"
+    ? "<span class=\"badge b-warn\"><span class=\"dot dot-warn\"></span>GIB onay imzasi alani dolu - imza dogrulanmadi</span><div style=\"font-size:12px;color:#666;margin-top:8px\">Bu arac imzanin gecerli oldugunu kontrol etmez. Beratin gecerliligini GIB uzerinden dogrulayin.</div>"
     : "<span class=\"badge b-warn\"><span class=\"dot dot-warn\"></span>GIB onay imzasi bulunamadi</span>";
-  if (sigTime) h += "<div style=\"font-size:12px;color:#666;margin-top:8px\">Imza zamani: " + sigTime.substring(0,19).replace("T"," ") + "</div>";
+  if (sigTime) h += "<div style=\"font-size:12px;color:#666;margin-top:8px\">Imza zamani: " + esc(sigTime.substring(0,19).replace("T"," ")) + "</div>";
   h += "</div>";
   h += "<div class=\"sec\"><div class=\"sec-t\">Mukellef ve Meslek Mensubu</div><div class=\"igrid\">" + card("VKN", vkn) + card("Unvan", unvan) + card("Meslek mensubu", acc) + card("Sozlesme", soz) + "</div></div>";
   h += "<div class=\"sec\"><div class=\"sec-t\">Defter Bilgileri</div><div class=\"igrid\">" + card("Dokuman tipi", tipTr) + card("Yevmiye mad. sayisi", yev) + card("Donem", pb && pe ? pb + " - " + pe : "") + card("Olusturma tarihi", creation ? creation.substring(0,10) : "") + card("Tekil no", tekil) + card("Kaynak uygulama", srcApp) + (comment ? card("Aciklama", comment, false, true) : "") + "</div></div>";
